@@ -1,0 +1,13 @@
+/vendor/
+/logs/*
+!/logs/.gitkeep
+
+.env
+.env.*
+!.env.example
+
+.phpunit.cache/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
