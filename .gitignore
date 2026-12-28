@@ -1,6 +1,8 @@
+<CodeBlock language="gitignore" editable>
 /vendor/
 /logs/*
 !/logs/.gitkeep
+
 
 .env
 .env.*
@@ -11,3 +13,4 @@
 .vscode/
 .DS_Store
 Thumbs.db
+</CodeBlock>
