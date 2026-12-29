@@ -46,6 +46,19 @@ final class ProductRepository
         return $wasExisting ? 'updated' : 'inserted';
     }
 
+    public function findBySku(string $sku): ?array
+    {
+        $statement = $this->connection->prepare(
+            'SELECT * FROM products WHERE sku = :sku LIMIT 1'
+        );
+
+        $statement->execute(['sku' => $sku]);
+
+        $product = $statement->fetch();
+
+        return $product === false ? null : $product;
+    }
+
     public function findAll(): array
     {
         return $this->connection
