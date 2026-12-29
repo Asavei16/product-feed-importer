@@ -34,7 +34,6 @@ final class Connection
         } catch (PDOException $exception) {
             throw new RuntimeException(
                 'Database connection failed. Check MySQL service and credentials in .env.',
-                0,
                 $exception
             );
         }
