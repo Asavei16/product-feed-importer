@@ -1,12 +1,12 @@
+
 {
-    "name": "portfolio/product-feed-importer",
-    "description": "A PHP application for importing and validating supplier product feeds.",
+    "name": "asavei16/product-feed-importer",
+    "description": "A PHP application for importing and validating supplier product feeds into MySQL.",
     "type": "project",
-    "license": "MIT",
     "require": {
         "php": "^8.4",
         "ext-pdo": "*",
-        "ext-mbstring": "*"
+        "ext-pdo_mysql": "*"
     },
     "autoload": {
         "psr-4": {
@@ -14,7 +14,7 @@
         }
     },
     "scripts": {
-        "start": "php bin/import.php",
-        "test": "php tests/run.php"
+        "test": "php tests/run.php",
+        "import": "php bin/import.php"
     }
 }
