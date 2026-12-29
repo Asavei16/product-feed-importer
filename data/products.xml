@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<products>
+    <product>
+        <sku>ANV001</sku>
+        <name>Michelin Primacy 4 205/55 R16</name>
+        <price>355.00</price>
+        <stock>30</stock>
+    </product>
+    <product>
+        <sku>ANV006</sku>
+        <name>Bridgestone Turanza 205/55 R16</name>
+        <price>410.00</price>
+        <stock>15</stock>
+    </product>
+    <product>
+        <sku>ANV007</sku>
+        <name>Goodyear Eagle F1 225/45 R17</name>
+        <price>470.00</price>
+        <stock>7</stock>
+    </product>
+</products>

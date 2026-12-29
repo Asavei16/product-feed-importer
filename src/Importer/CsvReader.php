@@ -6,14 +6,14 @@ namespace App\Importer;
 
 use RuntimeException;
 
-class CsvReader
+final class CsvReader implements ProductFeedReader
 {
+    private const REQUIRED_HEADERS = ['sku', 'name', 'price', 'stock'];
+
     public function read(string $filePath): array
     {
         if (!is_file($filePath) || !is_readable($filePath)) {
-            throw new RuntimeException(
-                'CSV file does not exist or cannot be read.'
-            );
+            throw new RuntimeException('CSV file does not exist or cannot be read.');
         }
 
         $handle = fopen($filePath, 'rb');
@@ -30,43 +30,49 @@ class CsvReader
             }
 
             $headers = array_map(
-                static fn ($header) => strtolower(trim((string) $header)),
+                static fn ($header): string => strtolower(trim((string) $header)),
                 $headers
             );
 
-            // Remove UTF-8 BOM from the first header, if present.
-            $headers[0] = preg_replace('/^\xEF\xBB\xBF/', '', $headers[0]);
+            if (isset($headers[0])) {
+                $headers[0] = preg_replace('/^\xEF\xBB\xBF/', '', $headers[0]) ?? $headers[0];
+            }
 
-            $requiredHeaders = ['sku', 'name', 'price', 'stock'];
+            if (count($headers) !== count(array_unique($headers))) {
+                throw new RuntimeException('CSV contains duplicate column names.');
+            }
 
-            foreach ($requiredHeaders as $requiredHeader) {
-                if (!in_array($requiredHeader, $headers, true)) {
-                    throw new RuntimeException(
-                        "Missing required CSV column: {$requiredHeader}"
-                    );
+            foreach (self::REQUIRED_HEADERS as $required) {
+                if (!in_array($required, $headers, true)) {
+                    throw new RuntimeException("Missing required CSV column: {$required}");
                 }
             }
 
             $products = [];
+            $line = 1;
 
             while (($row = fgetcsv($handle, null, ',', '"', '')) !== false) {
+                $line++;
+
                 if ($row === [null] || $row === []) {
                     continue;
                 }
 
                 if (count($row) !== count($headers)) {
-                    throw new RuntimeException(
-                        'CSV row has a different number of columns than the header.'
-                    );
+                    throw new RuntimeException("CSV line {$line} has an unexpected number of columns.");
                 }
 
-                $product = array_combine($headers, $row);
-
-                if ($product === false) {
-                    throw new RuntimeException('Unable to parse CSV row.');
+                $mapped = array_combine($headers, $row);
+                if ($mapped === false) {
+                    throw new RuntimeException("Unable to parse CSV line {$line}.");
                 }
 
-                $products[] = $product;
+                $products[] = [
+                    'sku' => $mapped['sku'],
+                    'name' => $mapped['name'],
+                    'price' => $mapped['price'],
+                    'stock' => $mapped['stock'],
+                ];
             }
 
             return $products;

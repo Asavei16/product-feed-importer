@@ -10,18 +10,18 @@ use App\Validator\ProductValidator;
 use PDO;
 use Throwable;
 
-class ProductImporter
+final class ProductImporter
 {
     public function __construct(
         private readonly PDO $connection,
-        private readonly CsvReader $reader,
+        private readonly ProductFeedReader $reader,
         private readonly ProductValidator $validator,
         private readonly ProductRepository $repository,
         private readonly ImportLogger $logger
     ) {
     }
 
-    public function import(string $filePath): array
+    public function import(string $filePath, bool $dryRun = false): array
     {
         $products = $this->reader->read($filePath);
 
@@ -46,57 +46,72 @@ class ProductImporter
         $updated = 0;
 
         try {
-            $this->connection->beginTransaction();
-
-            foreach ($validProducts as $product) {
-                $result = $this->repository->upsert($product);
-
-                if ($result === 'inserted') {
-                    $inserted++;
-                } else {
-                    $updated++;
-                }
+            if (!$dryRun) {
+                $this->connection->beginTransaction();
             }
 
-            $this->connection->commit();
+            foreach ($validProducts as $product) {
+                if ($dryRun) {
+                    if ($this->repository->existsBySku(trim((string) $product['sku']))) {
+                        $updated++;
+                    } else {
+                        $inserted++;
+                    }
+                    continue;
+                }
 
+                $result = $this->repository->upsert($product);
+                $result === 'inserted' ? $inserted++ : $updated++;
+            }
+
+            if (!$dryRun) {
+                $this->connection->commit();
+            }
         } catch (Throwable $exception) {
-            if ($this->connection->inTransaction()) {
+            if (!$dryRun && $this->connection->inTransaction()) {
                 $this->connection->rollBack();
             }
 
-            $this->logger->log(
-                $filePath,
-                count($products),
-                0,
-                count($products),
-                'failed'
-            );
+            if (!$dryRun) {
+                try {
+                    $this->logger->log(
+                        $filePath,
+                        count($products),
+                        0,
+                        count($products),
+                        'failed'
+                    );
+                } catch (Throwable) {
+                    // Preserve the original import exception.
+                }
+            }
 
             throw $exception;
         }
 
         $failed = count($invalidProducts);
-
-        $status = $failed > 0
-            ? 'completed_with_errors'
-            : 'completed';
+        $status = $dryRun
+            ? 'dry_run'
+            : ($failed > 0 ? 'completed_with_errors' : 'completed');
 
         $this->logger->log(
             $filePath,
             count($products),
-            $inserted + $updated,
+            $dryRun ? 0 : $inserted + $updated,
             $failed,
             $status
         );
 
         return [
             'total' => count($products),
-            'inserted' => $inserted,
-            'updated' => $updated,
+            'inserted' => $dryRun ? 0 : $inserted,
+            'updated' => $dryRun ? 0 : $updated,
+            'would_insert' => $dryRun ? $inserted : 0,
+            'would_update' => $dryRun ? $updated : 0,
             'failed' => $failed,
             'invalid_products' => $invalidProducts,
             'status' => $status,
+            'dry_run' => $dryRun,
         ];
     }
 }

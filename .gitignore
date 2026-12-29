@@ -1,16 +1,5 @@
-<CodeBlock language="gitignore" editable>
-/vendor/
-/logs/*
-!/logs/.gitkeep
-
-
 .env
-.env.*
-!.env.example
-
-.phpunit.cache/
-.idea/
-.vscode/
+/vendor/
+/logs/*.log
 .DS_Store
 Thumbs.db
-</CodeBlock>

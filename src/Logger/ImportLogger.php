@@ -6,11 +6,10 @@ namespace App\Logger;
 
 use PDO;
 
-class ImportLogger
+final class ImportLogger
 {
-    public function __construct(
-        private readonly PDO $connection
-    ) {
+    public function __construct(private readonly PDO $connection)
+    {
     }
 
     public function log(
@@ -40,12 +39,8 @@ class ImportLogger
     {
         $limit = max(1, min($limit, 100));
 
-        $statement = $this->connection->query(
-            "SELECT * FROM import_logs
-             ORDER BY id DESC
-             LIMIT {$limit}"
-        );
-
-        return $statement->fetchAll();
+        return $this->connection
+            ->query("SELECT * FROM import_logs ORDER BY id DESC LIMIT {$limit}")
+            ->fetchAll();
     }
 }

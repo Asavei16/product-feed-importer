@@ -8,7 +8,7 @@ use PDO;
 use PDOException;
 use RuntimeException;
 
-class Connection
+final class Connection
 {
     public static function create(array $config): PDO
     {
@@ -33,7 +33,7 @@ class Connection
             );
         } catch (PDOException $exception) {
             throw new RuntimeException(
-                'Database connection failed.',
+                'Database connection failed. Check MySQL service and credentials in .env.',
                 0,
                 $exception
             );

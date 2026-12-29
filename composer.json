@@ -1,12 +1,12 @@
-
 {
     "name": "asavei16/product-feed-importer",
-    "description": "A PHP application for importing and validating supplier product feeds into MySQL.",
+    "description": "Import and synchronize supplier product feeds into MySQL.",
     "type": "project",
     "require": {
         "php": "^8.4",
         "ext-pdo": "*",
-        "ext-pdo_mysql": "*"
+        "ext-pdo_mysql": "*",
+        "ext-simplexml": "*"
     },
     "autoload": {
         "psr-4": {
@@ -14,7 +14,7 @@
         }
     },
     "scripts": {
-        "test": "php tests/run.php",
-        "import": "php bin/import.php"
+        "import": "php bin/import.php",
+        "test": "php tests/run.php"
     }
 }

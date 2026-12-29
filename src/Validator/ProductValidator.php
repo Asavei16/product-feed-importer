@@ -1,43 +1,43 @@
-<?php declare(strict_types=1);
+<?php
+
+declare(strict_types=1);
 
 namespace App\Validator;
 
-class ProductValidator
+final class ProductValidator
 {
+    /**
+     * @return string[]
+     */
     public function validate(array $product): array
     {
         $errors = [];
 
-        // Validate SKU
-        if (empty(trim($product['sku'] ?? ''))) {
+        $sku = trim((string) ($product['sku'] ?? ''));
+        $name = trim((string) ($product['name'] ?? ''));
+        $price = trim((string) ($product['price'] ?? ''));
+        $stock = trim((string) ($product['stock'] ?? ''));
+
+        if ($sku === '') {
             $errors[] = 'SKU is required.';
+        } elseif (strlen($sku) > 100) {
+            $errors[] = 'SKU must not exceed 100 characters.';
         }
 
-        // Validate product name
-        if (empty(trim($product['name'] ?? ''))) {
+        if ($name === '') {
             $errors[] = 'Product name is required.';
+        } elseif (mb_strlen($name) > 255) {
+            $errors[] = 'Product name must not exceed 255 characters.';
         }
 
-        // Validate price
-        $price = $product['price'] ?? null;
-
-        if ($price === null || $price === '' || !is_numeric($price)) {
-            $errors[] = 'Price must be a valid number.';
-        } elseif ((float) $price < 0) {
-            $errors[] = 'Price cannot be negative.';
+        if ($price === '' || !is_numeric($price) || (float) $price < 0) {
+            $errors[] = 'Price must be a valid non-negative number.';
+        } elseif (strlen((string) (int) floor((float) $price)) > 10) {
+            $errors[] = 'Price is too large.';
         }
 
-        // Validate stock
-        $stock = $product['stock'] ?? null;
-
-        if (
-            $stock === null ||
-            $stock === '' ||
-            filter_var($stock, FILTER_VALIDATE_INT) === false
-        ) {
-            $errors[] = 'Stock must be a valid integer.';
-        } elseif ((int) $stock < 0) {
-            $errors[] = 'Stock cannot be negative.';
+        if ($stock === '' || filter_var($stock, FILTER_VALIDATE_INT) === false || (int) $stock < 0) {
+            $errors[] = 'Stock must be a non-negative integer.';
         }
 
         return $errors;

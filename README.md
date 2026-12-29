@@ -1,102 +1,100 @@
-
 # Product Feed Importer
 
-A PHP application designed to import, validate and process product data from supplier feeds.
-
-## Project Overview
-
-Product Feed Importer is a backend application built with PHP 8.4.
-It reads product information from CSV files, validates the data
-and prepares it for database processing.
-
-The project is designed to demonstrate backend development,
-data validation, database integration and automation.
+A PHP 8.4 backend application that imports and synchronizes supplier product feeds into MySQL.
 
 ## Features
 
-- CSV file reading
-- Product data validation
-- Required field validation
-- Price and stock validation
-- Error handling
-- Composer autoloading
-- Automated validation tests
-
-## Technologies
-
-- PHP 8.4
-- Composer
-- MySQL (planned)
-- PDO
-- Git
-- GitHub
-
-## Project Structure
-
-    bin/
-        import.php
-    config/
-    data/
-        products.csv
-    logs/
-    src/
-        Database/
-        Importer/
-            CsvReader.php
-        Logger/
-        Validator/
-            ProductValidator.php
-    tests/
-        run.php
+- CSV and XML feed readers
+- Product validation (SKU, name, price and stock)
+- MySQL integration through PDO
+- Insert and update products by unique SKU
+- Database transactions for live imports
+- Import execution history
+- Dry-run mode (checks changes without changing product records)
+- Automated tests for validators and feed readers
+- Environment-based database configuration
 
 ## Requirements
 
-- PHP 8.4 or newer
+- PHP 8.4+
+- MySQL 8.x
 - Composer
-- Git
+- PHP extensions: `pdo_mysql`, `simplexml`, `mbstring`
 
 ## Installation
 
-Clone the repository:
+Clone the repository and enter the project directory:
 
-    git clone https://github.com/Asavei16/product-feed-importer.git
+```bash
+git clone https://github.com/Asavei16/product-feed-importer.git
+cd product-feed-importer
+```
 
-Navigate to the project:
+Install Composer autoload files:
 
-    cd product-feed-importer
+```bash
+composer install
+```
 
-Install dependencies:
+Create a local environment file:
 
-    composer install
+```powershell
+Copy-Item .env.example .env
+```
+
+Edit `.env` and set your local MySQL credentials. Never commit `.env`.
+
+Create the database and tables:
+
+```bash
+mysql -u root -p < database/schema.sql
+```
 
 ## Usage
 
-Run the CSV importer:
+Import the sample CSV:
 
-    php bin/import.php
+```bash
+php bin/import.php
+```
+
+Import an XML feed:
+
+```bash
+php bin/import.php data/products.xml
+```
+
+Preview an import without changing product records:
+
+```bash
+php bin/import.php data/products.csv --dry-run
+```
 
 Run tests:
 
-    php tests/run.php
+```bash
+composer test
+```
 
-## Example CSV
+## Database tables
 
-    sku,name,price,stock
-    ANV001,Michelin Primacy 4 205/55 R16,350.00,25
-    ANV002,Continental PremiumContact 7 225/45 R17,420.00,12
+- `products`: product catalog, unique by SKU.
+- `import_logs`: one record per import execution.
 
-## Development Roadmap
+## Project structure
 
-- [x] CSV Reader
-- [x] Product Validator
-- [x] Basic automated tests
-- [ ] MySQL database integration
-- [ ] Product repository
-- [ ] Import logging
-- [ ] Dry-run mode
-- [ ] XML feed support
-- [ ] Automated imports
-- [ ] Extended test coverage
+```text
+bin/        CLI entry point
+config/     Environment and database configuration
+database/   SQL schema
+data/       Sample CSV and XML feeds
+src/        Application source code
+tests/      Automated tests
+```
+
+## Security notes
+
+The `.env` file contains local credentials and is excluded from Git. Use a dedicated MySQL user with only the permissions required by the application outside local development.
 
 ## License
 

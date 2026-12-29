@@ -6,11 +6,10 @@ namespace App\Database;
 
 use PDO;
 
-class ProductRepository
+final class ProductRepository
 {
-    public function __construct(
-        private readonly PDO $connection
-    ) {
+    public function __construct(private readonly PDO $connection)
+    {
     }
 
     public function existsBySku(string $sku): bool
@@ -18,7 +17,6 @@ class ProductRepository
         $statement = $this->connection->prepare(
             'SELECT 1 FROM products WHERE sku = :sku LIMIT 1'
         );
-
         $statement->execute(['sku' => $sku]);
 
         return $statement->fetchColumn() !== false;
@@ -26,36 +24,33 @@ class ProductRepository
 
     public function upsert(array $product): string
     {
-        $exists = $this->existsBySku($product['sku']);
+        $wasExisting = $this->existsBySku($product['sku']);
 
-        $sql = '
+        $sql = <<<'SQL'
             INSERT INTO products (sku, name, price, stock)
-            VALUES (:sku, :name, :price, :stock) AS incoming
+            VALUES (:sku, :name, :price, :stock)
             ON DUPLICATE KEY UPDATE
-                name = incoming.name,
-                price = incoming.price,
-                stock = incoming.stock
-        ';
+                name = VALUES(name),
+                price = VALUES(price),
+                stock = VALUES(stock)
+            SQL;
 
         $statement = $this->connection->prepare($sql);
-
         $statement->execute([
-            'sku' => trim($product['sku']),
-            'name' => trim($product['name']),
-            'price' => (float) $product['price'],
+            'sku' => trim((string) $product['sku']),
+            'name' => trim((string) $product['name']),
+            'price' => number_format((float) $product['price'], 2, '.', ''),
             'stock' => (int) $product['stock'],
         ]);
 
-        return $exists ? 'updated' : 'inserted';
+        return $wasExisting ? 'updated' : 'inserted';
     }
 
     public function findAll(): array
     {
-        $statement = $this->connection->query(
-            'SELECT * FROM products ORDER BY id ASC'
-        );
-
-        return $statement->fetchAll();
+        return $this->connection
+            ->query('SELECT * FROM products ORDER BY id')
+            ->fetchAll();
     }
 
     public function count(): int
