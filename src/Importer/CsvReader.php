@@ -59,7 +59,9 @@ final class CsvReader implements ProductFeedReader
                 }
 
                 if (count($row) !== count($headers)) {
-                    throw new RuntimeException("CSV line {$line} has an unexpected number of columns.");
+                    throw new RuntimeException(
+                        "CSV line {$line} has an unexpected number of columns."
+                    );
                 }
 
                 $mapped = array_combine($headers, $row);

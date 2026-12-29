@@ -36,7 +36,11 @@ final class ProductValidator
             $errors[] = 'Price is too large.';
         }
 
-        if ($stock === '' || filter_var($stock, FILTER_VALIDATE_INT) === false || (int) $stock < 0) {
+        if (
+            $stock === ''
+            || filter_var($stock, FILTER_VALIDATE_INT) === false
+            || (int) $stock < 0
+        ) {
             $errors[] = 'Stock must be a non-negative integer.';
         }
 
