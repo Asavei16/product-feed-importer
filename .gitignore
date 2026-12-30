@@ -5,3 +5,6 @@
 Thumbs.db
 
 .phpunit.cache/
+# Uploaded supplier feeds are runtime data
+/storage/uploads/*
+!/storage/uploads/.gitkeep

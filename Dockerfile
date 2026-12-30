@@ -36,4 +36,4 @@ COPY . .
 
 EXPOSE 8000
 
-CMD ["php", "-S", "0.0.0.0:8000", "-t", "public", "public/index.php"]
+CMD ["php", "-d", "upload_max_filesize=10M", "-d", "post_max_size=12M", "-d", "max_file_uploads=5", "-S", "0.0.0.0:8000", "-t", "public", "public/index.php"]

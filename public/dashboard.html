@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>Product Feed Importer</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <div id="login-screen" class="login-screen hidden">
+    <form id="login-form" class="login-card">
+      <div class="brand-mark">PF</div>
+      <p class="eyebrow">PRODUCT OPERATIONS</p>
+      <h1>Welcome back</h1>
+      <p class="muted">Sign in to manage supplier product feeds.</p>
+      <label for="password">Dashboard password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button class="button primary full" type="submit">Sign in</button>
+      <p id="login-error" class="form-error" role="alert"></p>
+    </form>
+  </div>
+
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar">
+      <a class="brand" href="#"><span class="brand-mark">PF</span><span>Feed<span class="brand-light">Flow</span></span></a>
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav class="navigation">
+        <a href="#overview" class="nav-link active" data-page="overview"><span>▦</span> Overview</a>
+        <a href="#import" class="nav-link" data-page="import"><span>⇧</span> Import feeds</a>
+        <a href="#products" class="nav-link" data-page="products"><span>▤</span> Products</a>
+        <a href="#history" class="nav-link" data-page="history"><span>◷</span> Import history</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="connection"><span class="status-dot"></span><span>API connected</span></div>
+        <button id="logout-button" class="nav-link logout"><span>↪</span> Sign out</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">SUPPLIER OPERATIONS</p>
+          <h1 id="page-title">Overview</h1>
+        </div>
+        <div class="topbar-right"><span class="live-indicator"></span><span>System online</span></div>
+      </header>
+
+      <section id="page-overview" class="page">
+        <div class="welcome-row">
+          <div><h2>Good to see you</h2><p class="muted">Here's what's happening with your product data.</p></div>
+          <a class="button primary" href="#import">＋ Import a feed</a>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-top"><span>Total products</span><span class="stat-icon purple">▤</span></div><strong id="stat-products">—</strong><small>Products in catalog</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Total imports</span><span class="stat-icon blue">⇧</span></div><strong id="stat-imports">—</strong><small>Recorded import runs</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Successful imports</span><span class="stat-icon green">✓</span></div><strong id="stat-success">—</strong><small>Completed executions</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Failed imports</span><span class="stat-icon orange">!</span></div><strong id="stat-failed">—</strong><small>Executions requiring attention</small></article>
+        </div>
+        <div class="content-grid">
+          <article class="panel">
+            <div class="panel-heading"><div><h3>Recent imports</h3><p class="muted">Latest feed processing activity</p></div><a href="#history" class="text-link">View history →</a></div>
+            <div id="overview-imports" class="table-wrap"></div>
+          </article>
+          <article class="panel latest-panel">
+            <div class="panel-heading"><div><h3>Latest import</h3><p class="muted">Most recent execution</p></div></div>
+            <div id="latest-import" class="latest-content"><p class="muted">Loading…</p></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="page-import" class="page hidden">
+        <div class="section-intro"><h2>Import supplier feed</h2><p class="muted">Upload a CSV or XML file, validate its contents, then synchronize products.</p></div>
+        <div class="import-layout">
+          <article class="panel upload-panel">
+            <form id="upload-form">
+              <label id="drop-zone" class="drop-zone" for="feed-file">
+                <span class="upload-icon">⇧</span><strong>Drop your feed here</strong>
+                <span class="muted">or click to browse your computer</span>
+                <span class="file-types">CSV or XML · Maximum file size 10 MB</span>
+                <input id="feed-file" name="feed" type="file" accept=".csv,.xml,text/csv,application/xml,text/xml" required>
+              </label>
+              <div id="selected-file" class="selected-file hidden"></div>
+              <div class="upload-actions"><button class="button primary" type="submit">Upload feed</button><span id="upload-status" class="muted"></span></div>
+            </form>
+          </article>
+          <article class="panel instructions-panel">
+            <h3>How it works</h3>
+            <ol class="steps">
+              <li><span>1</span><div><strong>Upload</strong><p class="muted">Choose a CSV or XML supplier file.</p></div></li>
+              <li><span>2</span><div><strong>Validate</strong><p class="muted">Run a dry-run to check records without changing products.</p></div></li>
+              <li><span>3</span><div><strong>Import</strong><p class="muted">Apply valid records and update products by SKU.</p></div></li>
+            </ol>
+          </article>
+        </div>
+        <article id="feed-ready" class="panel feed-ready hidden">
+          <div class="panel-heading"><div><h3>Feed uploaded successfully</h3><p id="feed-meta" class="muted"></p></div><span class="pill success">Ready to process</span></div>
+          <div class="feed-actions"><button id="dry-run-button" class="button secondary">Run validation (dry-run)</button><button id="import-button" class="button primary">Import products</button></div>
+        </article>
+        <article id="import-result" class="panel hidden">
+          <div class="panel-heading"><div><h3>Import result</h3><p id="result-summary" class="muted"></p></div><span id="result-status" class="pill"></span></div>
+          <div id="result-metrics" class="result-metrics"></div>
+          <div id="invalid-products"></div>
+        </article>
+      </section>
+
+      <section id="page-products" class="page hidden">
+        <div class="section-intro"><h2>Product catalog</h2><p class="muted">Search and browse synchronized products.</p></div>
+        <article class="panel">
+          <div class="toolbar"><div class="search-box"><span>⌕</span><input id="product-search" type="search" placeholder="Search by SKU or product name"></div><span id="product-count" class="muted"></span></div>
+          <div id="products-table" class="table-wrap"></div>
+          <div id="products-pagination" class="pagination"></div>
+        </article>
+      </section>
+
+      <section id="page-history" class="page hidden">
+        <div class="section-intro"><h2>Import history</h2><p class="muted">Review previous supplier feed executions.</p></div>
+        <article class="panel"><div id="history-table" class="table-wrap"></div></article>
+      </section>
+      <div id="toast" class="toast" role="status"></div>
+      <footer>Product Feed Importer <span>·</span> PHP 8.4 / MySQL 8.4</footer>
+    </main>
+  </div>
+</body>
+</html>

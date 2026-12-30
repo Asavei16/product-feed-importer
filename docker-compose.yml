@@ -12,6 +12,7 @@ services:
       DB_USERNAME: ${DB_USERNAME:-product_importer}
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
       IMPORT_API_TOKEN: ${IMPORT_API_TOKEN:?Set IMPORT_API_TOKEN in .env}
+      DASHBOARD_PASSWORD: ${DASHBOARD_PASSWORD:?Set DASHBOARD_PASSWORD in .env}
     ports:
       - "${APP_PORT:-8000}:8000"
     depends_on:
@@ -19,6 +20,7 @@ services:
         condition: service_healthy
     volumes:
       - ./data:/var/www/html/data:ro
+      - ./storage/uploads:/var/www/html/storage/uploads
 
   db:
     image: mysql:8.4

@@ -7,3 +7,6 @@
 .DS_Store
 Thumbs.db
 logs/*.log
+# Runtime uploaded supplier files
+storage/uploads/*
+!storage/uploads/.gitkeep
