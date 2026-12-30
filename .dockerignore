@@ -1,0 +1,9 @@
+.git
+.github
+.env
+.env.*
+!.env.example
+.phpunit.cache
+.DS_Store
+Thumbs.db
+logs/*.log

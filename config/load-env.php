@@ -25,7 +25,6 @@ foreach ($lines as $line) {
 
     $key = trim($parts[0]);
     $value = trim($parts[1]);
-
     $value = trim($value, "\"'");
 
     if ($key !== '' && getenv($key) === false) {
