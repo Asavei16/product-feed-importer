@@ -27,6 +27,23 @@ A PHP 8.4 application for importing and synchronizing supplier product feeds int
 - Docker / Docker Compose
 - Vanilla HTML, CSS and JavaScript (Fetch API)
 
+## Screenshots
+
+### Dashboard
+![Dashboard](docs/screenshots/01 - Dashboard.PNG)
+
+### Products
+![Products](docs/screenshots/02 - Products.PNG)
+
+### Feed Import
+![Import](docs/screenshots/03 - Import.PNG)
+
+### Import History
+![Import History](docs/screenshots/04 - Import History.PNG)
+
+### Login
+![Login](docs/screenshots/05 - Login.PNG)
+
 ## Requirements
 
 For the Docker setup:
