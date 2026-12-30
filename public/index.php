@@ -84,7 +84,7 @@ try {
 
         $search = $search !== null ? trim($search) : null;
 
-        if ($search !== null && strlen($search) > 100) {
+        if ($search !== null && mb_strlen($search) > 100) {
             $respond([
                 'success' => false,
                 'message' => 'Search cannot exceed 100 characters.',
