@@ -49,12 +49,76 @@ try {
 
     // GET /api/products
     if ($method === 'GET' && $path === '/api/products') {
+        $page = filter_var(
+            $_GET['page'] ?? '1',
+            FILTER_VALIDATE_INT
+        );
+
+        $limit = filter_var(
+            $_GET['limit'] ?? '20',
+            FILTER_VALIDATE_INT
+        );
+
+        if ($page === false || $page < 1) {
+            $respond([
+                'success' => false,
+                'message' => 'Page must be a positive integer.',
+            ], 400);
+        }
+
+        if ($limit === false || $limit < 1 || $limit > 100) {
+            $respond([
+                'success' => false,
+                'message' => 'Limit must be an integer between 1 and 100.',
+            ], 400);
+        }
+
+        $search = $_GET['search'] ?? null;
+
+        if ($search !== null && !is_string($search)) {
+            $respond([
+                'success' => false,
+                'message' => 'Search must be a string.',
+            ], 400);
+        }
+
+        $search = $search !== null ? trim($search) : null;
+
+        if ($search !== null && strlen($search) > 100) {
+            $respond([
+                'success' => false,
+                'message' => 'Search cannot exceed 100 characters.',
+            ], 400);
+        }
+
+        if ($search === '') {
+            $search = null;
+        }
+
+        if ($page > intdiv(PHP_INT_MAX, $limit)) {
+            $respond([
+                'success' => false,
+                'message' => 'Page number is too large.',
+            ], 400);
+        }
+
+        $offset = ($page - 1) * $limit;
+        $total = $repository->countFiltered($search);
+        $products = $repository->findPaginated($limit, $offset, $search);
+
         $respond([
             'success' => true,
-            'count' => $repository->count(),
-            'data' => $repository->findAll(),
+            'count' => $total,
+            'data' => $products,
+            'pagination' => [
+                'current_page' => $page,
+                'per_page' => $limit,
+                'total' => $total,
+                'total_pages' => (int) ceil($total / $limit),
+            ],
         ]);
     }
+
 
     // GET /api/products/{sku}
     if (

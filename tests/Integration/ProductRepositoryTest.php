@@ -129,4 +129,122 @@ final class ProductRepositoryTest extends DatabaseTestCase
             $this->repository->findBySku('DOES-NOT-EXIST')
         );
     }
+
+    public function testFindPaginatedReturnsOnlyRequestedPage(): void
+    {
+        for ($i = 1; $i <= 5; $i++) {
+            $this->repository->upsert([
+                'sku' => sprintf('PAGE-%03d', $i),
+                'name' => sprintf('Product %d', $i),
+                'price' => '10.00',
+                'stock' => '5',
+            ]);
+        }
+
+        $products = $this->repository->findPaginated(2, 2);
+
+        $this->assertCount(2, $products);
+        $this->assertSame('PAGE-003', $products[0]['sku']);
+        $this->assertSame('PAGE-004', $products[1]['sku']);
+    }
+
+    public function testFindPaginatedFiltersByName(): void
+    {
+        $this->repository->upsert([
+            'sku' => 'SKU-101',
+            'name' => 'Michelin Pilot Sport',
+            'price' => '100.00',
+            'stock' => '10',
+        ]);
+
+        $this->repository->upsert([
+            'sku' => 'SKU-102',
+            'name' => 'Continental PremiumContact',
+            'price' => '120.00',
+            'stock' => '8',
+        ]);
+
+        $products = $this->repository->findPaginated(10, 0, 'Michelin');
+
+        $this->assertCount(1, $products);
+        $this->assertSame('SKU-101', $products[0]['sku']);
+    }
+
+    public function testFindPaginatedFiltersBySku(): void
+    {
+        $this->repository->upsert([
+            'sku' => 'MICHELIN-001',
+            'name' => 'Pilot Sport',
+            'price' => '100.00',
+            'stock' => '10',
+        ]);
+
+        $this->repository->upsert([
+            'sku' => 'CONTINENTAL-001',
+            'name' => 'PremiumContact',
+            'price' => '120.00',
+            'stock' => '8',
+        ]);
+
+        $products = $this->repository->findPaginated(10, 0, 'MICHELIN');
+
+        $this->assertCount(1, $products);
+        $this->assertSame('MICHELIN-001', $products[0]['sku']);
+    }
+
+    public function testCountFilteredReturnsMatchingProducts(): void
+    {
+        $this->repository->upsert([
+            'sku' => 'SKU-201',
+            'name' => 'Michelin Primacy',
+            'price' => '100.00',
+            'stock' => '10',
+        ]);
+
+        $this->repository->upsert([
+            'sku' => 'SKU-202',
+            'name' => 'Michelin CrossClimate',
+            'price' => '120.00',
+            'stock' => '8',
+        ]);
+
+        $this->repository->upsert([
+            'sku' => 'SKU-203',
+            'name' => 'Continental Sport',
+            'price' => '130.00',
+            'stock' => '6',
+        ]);
+
+        $this->assertSame(2, $this->repository->countFiltered('Michelin'));
+        $this->assertSame(3, $this->repository->countFiltered());
+    }
+
+    public function testFindPaginatedReturnsEmptyArrayForOutOfRangePage(): void
+    {
+        $this->repository->upsert([
+            'sku' => 'SKU-301',
+            'name' => 'Test Product',
+            'price' => '50.00',
+            'stock' => '5',
+        ]);
+
+        $products = $this->repository->findPaginated(10, 100);
+
+        $this->assertSame([], $products);
+    }
+
+    public function testFindPaginatedRejectsInvalidLimit(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        $this->repository->findPaginated(0, 0);
+    }
+
+    public function testFindPaginatedRejectsNegativeOffset(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        $this->repository->findPaginated(10, -1);
+    }
+
 }

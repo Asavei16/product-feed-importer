@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Database;
 
+use InvalidArgumentException;
 use PDO;
 
 final class ProductRepository
@@ -64,6 +65,61 @@ final class ProductRepository
         return $this->connection
             ->query('SELECT * FROM products ORDER BY id')
             ->fetchAll();
+    }
+
+    public function findPaginated(
+        int $limit,
+        int $offset,
+        ?string $search = null
+    ): array {
+        if ($limit < 1 || $offset < 0) {
+            throw new InvalidArgumentException(
+                'Limit must be positive and offset cannot be negative.'
+            );
+        }
+
+        if ($search === null || $search === '') {
+            $statement = $this->connection->prepare(
+                'SELECT * FROM products ORDER BY id LIMIT :limit OFFSET :offset'
+            );
+        } else {
+            $statement = $this->connection->prepare(
+                'SELECT * FROM products
+                 WHERE sku LIKE :sku_search OR name LIKE :name_search
+                 ORDER BY id
+                 LIMIT :limit OFFSET :offset'
+            );
+
+            $searchTerm = '%' . $search . '%';
+            $statement->bindValue(':sku_search', $searchTerm, PDO::PARAM_STR);
+            $statement->bindValue(':name_search', $searchTerm, PDO::PARAM_STR);
+        }
+
+        $statement->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $statement->bindValue(':offset', $offset, PDO::PARAM_INT);
+        $statement->execute();
+
+        return $statement->fetchAll();
+    }
+
+    public function countFiltered(?string $search = null): int
+    {
+        if ($search === null || $search === '') {
+            return $this->count();
+        }
+
+        $statement = $this->connection->prepare(
+            'SELECT COUNT(*) FROM products
+             WHERE sku LIKE :sku_search OR name LIKE :name_search'
+        );
+
+        $searchTerm = '%' . $search . '%';
+        $statement->execute([
+            'sku_search' => $searchTerm,
+            'name_search' => $searchTerm,
+        ]);
+
+        return (int) $statement->fetchColumn();
     }
 
     public function count(): int
