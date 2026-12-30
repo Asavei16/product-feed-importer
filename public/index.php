@@ -448,8 +448,17 @@ try {
             ], 400);
         }
 
-        if (!preg_match('/^(?:feed_[a-f0-9]{32}|[a-zA-Z0-9._-]+)\\.(csv|xml)$/i', $filename)) {
+        if (!preg_match('/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/', $filename)) {
             $respond(['success' => false, 'message' => 'Invalid feed filename.'], 400);
+        }
+
+        $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+
+        if (!in_array($extension, ['csv', 'xml'], true)) {
+            $respond([
+                'success' => false,
+                'message' => 'Unsupported file format. Use CSV or XML.',
+            ], 422);
         }
 
         $candidateDirectories = [
@@ -480,20 +489,25 @@ try {
             $respond(['success' => false, 'message' => 'Feed file not found or inaccessible.'], 404);
         }
 
-        $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+        // $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+
+        // $reader = match ($extension) {
+        //     'csv' => new CsvReader(),
+        //     'xml' => new XmlReader(),
+        //     default => null,
+        // };
+
+        // if ($reader === null) {
+        //     $respond([
+        //         'success' => false,
+        //         'message' => 'Unsupported file format. Use CSV or XML.',
+        //     ], 422);
+        // }
 
         $reader = match ($extension) {
             'csv' => new CsvReader(),
             'xml' => new XmlReader(),
-            default => null,
         };
-
-        if ($reader === null) {
-            $respond([
-                'success' => false,
-                'message' => 'Unsupported file format. Use CSV or XML.',
-            ], 422);
-        }
 
         $importer = new ProductImporter(
             $connection,
