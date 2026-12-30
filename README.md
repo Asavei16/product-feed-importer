@@ -1,6 +1,6 @@
-# Product Feed Importer 2.0
+# Product Feed Importer 2.0 – PHP Backend & Full-Stack Dashboard
 
-A PHP 8.4 application for importing and synchronizing supplier product feeds into MySQL. It includes a REST API, a browser-based dashboard, CSV/XML feed readers, validation, dry-run support, import history, authentication, and automated tests.
+A PHP 8.4 application for importing and synchronizing supplier product feeds (CSV/XML) into MySQL. Features include a REST API, authentication, product validation, SKU-based upsert, dry-run imports, a web dashboard, Docker, PHPUnit tests and GitHub Actions CI.
 
 ## Features
 
@@ -30,19 +30,19 @@ A PHP 8.4 application for importing and synchronizing supplier product feeds int
 ## Screenshots
 
 ### Dashboard
-![Dashboard](docs/screenshots/01 - Dashboard.PNG)
+![Dashboard](docs/screenshots/01-dashboard.png)
 
 ### Products
-![Products](docs/screenshots/02 - Products.PNG)
+![Products](docs/screenshots/02-products.png)
 
 ### Feed Import
-![Import](docs/screenshots/03 - Import.PNG)
+![Import](docs/screenshots/03-import.png)
 
 ### Import History
-![Import History](docs/screenshots/04 - Import History.PNG)
+![Import History](docs/screenshots/04-import-history.png)
 
 ### Login
-![Login](docs/screenshots/05 - Login.PNG)
+![Login](docs/screenshots/05-login.png)
 
 ## Requirements
 
